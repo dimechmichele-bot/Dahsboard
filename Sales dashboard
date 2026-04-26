@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Karus 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:#0a0f1e; --s1:#0f1729; --s2:#141e32; --s3:#1a2540;
+  --border:rgba(201,168,76,0.12); --border2:rgba(201,168,76,0.22);
+  --gold:#c9a84c; --gold2:#e8c56a; --gold3:rgba(201,168,76,0.08);
+  --slate:#6b7fa0; --slate2:#8a9ab8; --text:#d8dfe8; --white:#f0f3f8;
+  --green:#22c55e; --red:#ef4444; --amber:#f59e0b;
+  --teal:#14b8a6; --purple:#a78bfa; --blue:#60a5fa; --grey:#64748b;
+  --r:10px; --rl:14px;
+  --nav-h:56px; --bot-h:60px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden;font-size:14px;line-height:1.5;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--s1);}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px;}
+
+/* ── TOP HEADER ── */
+.app-header{background:var(–s1);border-bottom:1px solid var(–border2);padding:0 1.5rem;display:flex;align-items:stretch;position:sticky;top:0;z-index:200;height:var(–nav-h);}
+.logo{display:flex;align-items:center;gap:10px;padding-right:1.5rem;border-right:1px solid var(–border);flex-shrink:0;}
+.logo-mark{width:28px;height:28px;background:var(–gold);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:‘Playfair Display’,serif;font-weight:700;font-size:.9rem;color:var(–bg);flex-shrink:0;}
+.logo-name{font-family:‘Playfair Display’,serif;font-size:.95rem;font-weight:600;color:var(–white);line-height:1.1;}
+.logo-year{font-family:‘JetBrains Mono’,monospace;font-size:.6rem;color:var(–gold);letter-spacing:.12em;}
+.nav-tabs{display:flex;align-items:stretch;flex:1;overflow-x:auto;scrollbar-width:none;margin-left:.5rem;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.tab-btn{background:none;border:none;color:var(–slate2);font-family:‘DM Sans’,sans-serif;font-size:.73rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:0 1.1rem;cursor:pointer;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;white-space:nowrap;}
+.tab-btn:hover{color:var(–white);}
+.tab-btn.active{color:var(–gold);border-bottom-color:var(–gold);}
+
+/* ── BOTTOM NAV (mobile) ── */
+.bot-nav{display:none;}
+
+/* ── PAGES ── */
+.page{display:none;padding:1.25rem 1.5rem 2rem;animation:fadeUp .22s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ── KPI STRIP ── */
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:.75rem;margin-bottom:1.1rem;}
+.kpi{background:var(–s1);border:1px solid var(–border);border-radius:var(–r);padding:1rem 1.1rem;position:relative;overflow:hidden;transition:border-color .2s;}
+.kpi:hover{border-color:var(–border2);}
+.kpi-accent{position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi.gold .kpi-accent{background:var(–gold);}
+.kpi.green .kpi-accent{background:var(–green);}
+.kpi.red .kpi-accent{background:var(–red);}
+.kpi.teal .kpi-accent{background:var(–teal);}
+.kpi.purple .kpi-accent{background:var(–purple);}
+.kpi.amber .kpi-accent{background:var(–amber);}
+.kpi.blue .kpi-accent{background:var(–blue);}
+.kpi.grey .kpi-accent{background:var(–grey);}
+.kpi-label{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(–slate);margin-bottom:.45rem;}
+.kpi-value{font-family:‘JetBrains Mono’,monospace;font-size:1.45rem;font-weight:600;color:var(–white);letter-spacing:-.02em;line-height:1;}
+.kpi-sub{font-size:.68rem;color:var(–slate);margin-top:.35rem;}
+
+/* ── CARDS ── */
+.card{background:var(–s1);border:1px solid var(–border);border-radius:var(–rl);padding:1.1rem 1.25rem;transition:border-color .2s;}
+.card:hover{border-color:var(–border2);}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.card-title{font-family:‘Playfair Display’,serif;font-size:.85rem;font-weight:600;color:var(–gold);}
+
+/* ── LAYOUT ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+.grid-12{display:grid;grid-template-columns:1.45fr 1fr;gap:1rem;}
+.mb-1{margin-bottom:1rem;}
+.chart-wrap{position:relative;height:220px;}
+
+/* ── DESKTOP TABLE ── */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;}
+table{width:100%;border-collapse:collapse;font-size:.78rem;}
+thead th{background:var(–s2);color:var(–slate);font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.6rem .8rem;text-align:left;white-space:nowrap;border-bottom:1px solid var(–border2);position:sticky;top:0;}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.04);transition:background .12s;}
+tbody tr:hover{background:rgba(201,168,76,.04);}
+tbody tr:last-child{border-bottom:none;}
+tbody td{padding:.55rem .8rem;color:var(–text);font-family:‘JetBrains Mono’,monospace;font-size:.72rem;vertical-align:middle;}
+tbody td:first-child{font-family:‘DM Sans’,sans-serif;}
+tr.row-paid{opacity:.5;}
+tr.row-paid td:first-child{opacity:1;}
+
+/* ── MOBILE CARD LIST ── */
+.mob-list{display:none;flex-direction:column;gap:.6rem;}
+.mob-card{background:var(–s2);border:1px solid var(–border);border-radius:var(–r);padding:.9rem 1rem;display:flex;flex-direction:column;gap:.5rem;}
+.mob-card-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;}
+.mob-card-name{font-weight:600;color:var(–white);font-size:.88rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mob-card-date{font-family:‘JetBrains Mono’,monospace;font-size:.65rem;color:var(–slate);flex-shrink:0;}
+.mob-card-sub{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;flex:1;}
+.mob-pill{font-size:.62rem;padding:.15rem .5rem;border-radius:20px;white-space:nowrap;}
+.mob-card-val{font-family:‘JetBrains Mono’,monospace;font-size:.78rem;font-weight:600;}
+.mob-card-meta{font-size:.7rem;color:var(–slate);}
+.mob-edit-btn{background:var(–s3);border:1px solid var(–border);color:var(–gold);font-size:.68rem;padding:.28rem .65rem;border-radius:6px;cursor:pointer;font-family:‘DM Sans’,sans-serif;font-weight:600;flex-shrink:0;white-space:nowrap;}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:.18rem .55rem;border-radius:20px;font-size:.62rem;font-weight:600;letter-spacing:.04em;white-space:nowrap;font-family:‘DM Sans’,sans-serif;}
+.badge-closed,.badge-meetclose{background:rgba(34,197,94,.12);color:var(–green);border:1px solid rgba(34,197,94,.2);}
+.badge-meetnosale{background:rgba(239,68,68,.12);color:var(–red);border:1px solid rgba(239,68,68,.2);}
+.badge-meetreschedule{background:rgba(167,139,250,.12);color:var(–purple);border:1px solid rgba(167,139,250,.2);}
+.badge-clientnoshow,.badge-noshow{background:rgba(239,68,68,.12);color:var(–red);border:1px solid rgba(239,68,68,.2);}
+.badge-clientcancel,.badge-cancelled{background:rgba(100,116,139,.15);color:#94a3b8;border:1px solid rgba(100,116,139,.2);}
+.badge-followup{background:rgba(245,158,11,.12);color:var(–amber);border:1px solid rgba(245,158,11,.2);}
+.badge-second{background:rgba(20,184,166,.12);color:var(–teal);border:1px solid rgba(20,184,166,.2);}
+.badge-nothing{background:rgba(100,116,139,.12);color:#64748b;border:1px solid rgba(100,116,139,.2);}
+
+/* ── CONTROLS ── */
+.controls{display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap;align-items:center;}
+.search-box{background:var(–s2);border:1px solid var(–border);color:var(–white);border-radius:var(–r);padding:.5rem .85rem;font-family:‘DM Sans’,sans-serif;font-size:.8rem;outline:none;width:220px;transition:border-color .2s;}
+.search-box::placeholder{color:var(–slate);}
+.search-box:focus{border-color:var(–gold);}
+select.filter-sel{background:var(–s2);border:1px solid var(–border);color:var(–text);border-radius:var(–r);padding:.5rem .7rem;font-family:‘DM Sans’,sans-serif;font-size:.78rem;cursor:pointer;outline:none;-webkit-appearance:none;}
+select.filter-sel:focus{border-color:var(–gold);}
+.btn-primary{background:var(–gold);color:var(–bg);border:none;border-radius:var(–r);padding:.5rem 1rem;font-family:‘DM Sans’,sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:background .15s;white-space:nowrap;}
+.btn-primary:hover{background:var(–gold2);}
+.btn-primary:active{opacity:.85;}
+.btn-ghost{background:transparent;border:1px solid var(–border2);color:var(–gold);border-radius:var(–r);padding:.5rem .85rem;font-family:‘DM Sans’,sans-serif;font-size:.78rem;font-weight:500;cursor:pointer;transition:all .15s;}
+.btn-ghost:hover{background:var(–gold3);}
+.btn-sm{padding:.28rem .6rem;font-size:.7rem;}
+.count-label{font-size:.7rem;color:var(–slate);margin-left:auto;font-family:‘JetBrains Mono’,monospace;}
+
+/* ── CHECKBOXES ── */
+.seen-chk,.paid-chk{appearance:none;-webkit-appearance:none;width:18px;height:18px;border-radius:4px;cursor:pointer;border:1.5px solid var(–border2);background:var(–s2);display:inline-flex;align-items:center;justify-content:center;transition:all .15s;vertical-align:middle;position:relative;flex-shrink:0;}
+.seen-chk:checked{background:var(–blue);border-color:var(–blue);}
+.paid-chk:checked{background:var(–gold);border-color:var(–gold);}
+.paid-chk:not(:checked){border-color:rgba(239,68,68,.35);}
+.seen-chk:checked::after,.paid-chk:checked::after{content:‘✓’;font-size:10px;font-weight:800;position:absolute;line-height:1;color:#fff;}
+.paid-chk:checked::after{color:var(–bg);}
+
+/* ── MODAL (bottom sheet) ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(5,8,18,.82);display:none;align-items:flex-end;justify-content:center;z-index:1000;backdrop-filter:blur(5px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(–s1);border:1px solid var(–border2);border-radius:20px 20px 0 0;padding:1.4rem 1.5rem calc(1.5rem + var(–safe-b));width:100%;max-height:92dvh;overflow-y:auto;position:relative;animation:sheetUp .25s cubic-bezier(.32,.72,0,1);}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(–s3);border-radius:2px;margin:0 auto 1.1rem;}
+.modal-close{position:absolute;top:1.2rem;right:1.2rem;background:var(–s2);border:1px solid var(–border);color:var(–slate2);font-size:.9rem;cursor:pointer;width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.modal-close:hover{color:var(–white);}
+.modal-title{font-family:‘Playfair Display’,serif;font-size:1.15rem;font-weight:600;color:var(–gold);margin-bottom:1.2rem;padding-right:2.5rem;}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;}
+.field{display:flex;flex-direction:column;gap:.28rem;}
+.field-full{grid-column:1/-1;}
+.field label{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(–slate);font-weight:700;}
+.field input,.field select,.field textarea{background:var(–s2);border:1px solid var(–border);color:var(–white);border-radius:var(–r);padding:.6rem .75rem;font-family:‘DM Sans’,sans-serif;font-size:.85rem;outline:none;width:100%;transition:border-color .15s;-webkit-appearance:none;appearance:none;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(–gold);}
+.field input[readonly]{opacity:.55;cursor:default;}
+.field textarea{min-height:80px;resize:vertical;}
+.modal-actions{display:flex;gap:.6rem;margin-top:1.2rem;justify-content:flex-end;align-items:center;padding-top:1rem;border-top:1px solid var(–border);}
+.btn-danger{background:rgba(239,68,68,.12);color:var(–red);border:1px solid rgba(239,68,68,.25);border-radius:var(–r);padding:.5rem 1rem;font-family:‘DM Sans’,sans-serif;font-size:.78rem;font-weight:600;cursor:pointer;margin-right:auto;}
+.btn-danger:hover{background:rgba(239,68,68,.2);}
+
+/* ── TARGET BARS ── */
+.target-row{margin-bottom:.9rem;}
+.target-row-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.28rem;}
+.target-month{font-size:.65rem;font-weight:700;color:var(–slate2);text-transform:uppercase;letter-spacing:.08em;min-width:28px;}
+.target-amount{font-family:‘JetBrains Mono’,monospace;font-size:.75rem;color:var(–white);}
+.target-diff{font-family:‘JetBrains Mono’,monospace;font-size:.68rem;}
+.target-diff.over-val{color:var(–gold2);font-weight:600;}
+.target-diff.under-val{color:var(–slate);}
+.bar-track{width:100%;height:5px;background:var(–s2);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+.bar-fill.over{background:linear-gradient(90deg,var(–gold),var(–gold2));}
+.bar-fill.under{background:rgba(201,168,76,.35);}
+.bar-fill.empty{background:rgba(201,168,76,.1);}
+.target-goal-label{font-family:‘JetBrains Mono’,monospace;font-size:.58rem;color:var(–slate);margin-top:.18rem;text-align:right;}
+
+/* ── RATIO TABLE ── */
+.ratio-cell{text-align:center;}
+.ratio-pill{display:inline-block;padding:.15rem .45rem;border-radius:4px;min-width:38px;font-size:.65rem;font-weight:600;font-family:‘JetBrains Mono’,monospace;text-align:center;}
+
+/* ── PRODUCT CHIPS ── */
+.prod{font-weight:700;font-family:‘JetBrains Mono’,monospace;font-size:.7rem;}
+.prod-PPPWP{color:#60a5fa;} .prod-PPPUL{color:var(–purple);} .prod-ULSP{color:var(–teal);} .prod-FP{color:var(–amber);}
+
+/* ── NOTES PREVIEW ── */
+.notes-preview{color:var(–slate);font-size:.73rem;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:color .15s;}
+.notes-preview:hover{color:var(–gold);}
+
+/* ── SECTION HEADING ── */
+.section-heading{font-size:.6rem;font-weight:700;color:var(–slate);letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(–border);padding-bottom:.45rem;margin-bottom:.8rem;margin-top:1.1rem;}
+.section-heading:first-child{margin-top:0;}
+
+/* ── MONTHLY CARDS ── */
+.monthly-card{background:var(–s1);border:1px solid var(–border);border-radius:var(–rl);overflow:hidden;margin-bottom:.7rem;transition:border-color .2s;}
+.monthly-card:hover{border-color:var(–border2);}
+.monthly-header{padding:.9rem 1.25rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;gap:.75rem;}
+.monthly-header:hover{background:rgba(201,168,76,.03);}
+.monthly-month-label{font-family:‘Playfair Display’,serif;font-size:.95rem;color:var(–white);flex-shrink:0;}
+.monthly-summary{display:flex;gap:1.5rem;align-items:center;flex:1;justify-content:flex-end;}
+.monthly-summary-item{text-align:right;}
+.monthly-summary-item .val{font-family:‘JetBrains Mono’,monospace;font-size:.85rem;font-weight:500;color:var(–white);line-height:1;}
+.monthly-summary-item .lbl{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(–slate);margin-top:.2rem;}
+.monthly-toggle{color:var(–slate);font-size:.72rem;transition:transform .2s;flex-shrink:0;}
+.monthly-toggle.open{transform:rotate(180deg);}
+.monthly-body{display:none;padding:1.1rem 1.25rem;border-top:1px solid var(–border);}
+.monthly-body.open{display:block;}
+.monthly-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:.55rem;margin-bottom:.9rem;}
+.mini-kpi{background:var(–s2);border-radius:var(–r);padding:.7rem .85rem;border:1px solid var(–border);}
+.mini-kpi .lbl{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(–slate);margin-bottom:.28rem;}
+.mini-kpi .val{font-family:‘JetBrains Mono’,monospace;font-size:.95rem;color:var(–white);font-weight:500;}
+.mini-kpi .sub{font-size:.6rem;color:var(–slate);margin-top:.12rem;}
+
+/* ── TARGET EDITOR ── */
+.target-editor-row{display:grid;grid-template-columns:56px 1fr 1fr;gap:.45rem;align-items:center;margin-bottom:.4rem;}
+
+/* ══════════════════════════
+DESKTOP (≥ 768px)
+══════════════════════════ */
+@media(min-width:768px){
+.desk-only{display:block !important;}
+.mob-only{display:none !important;}
+.bot-nav{display:none !important;}
+.page{padding-bottom:1.5rem;}
+.modal{max-width:700px;border-radius:var(–rl);margin:auto;}
+.modal-overlay{align-items:center;}
+@keyframes sheetUp{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:none}}
+}
+
+/* ══════════════════════════
+MOBILE (< 768px)
+══════════════════════════ */
+@media(max-width:767px){
+/* Header */
+.nav-tabs{display:none;}
+.app-header{height:48px;padding:0 1rem;}
+.logo-year{display:none;}
+.logo-mark{width:26px;height:26px;font-size:.82rem;}
+.logo-name{font-size:.85rem;}
+
+/* Bottom nav */
+.bot-nav{
+display:flex;position:fixed;bottom:0;left:0;right:0;
+height:calc(var(–bot-h) + var(–safe-b));
+background:var(–s1);border-top:1px solid var(–border2);
+z-index:200;padding-bottom:var(–safe-b);
+}
+.bot-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;color:var(–slate);cursor:pointer;font-family:‘DM Sans’,sans-serif;font-size:.56rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:.4rem 0;transition:color .2s;}
+.bot-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.bot-btn.active{color:var(–gold);}
+
+/* Pages */
+.page{padding:.85rem .9rem calc(var(–bot-h) + var(–safe-b) + .5rem);}
+
+/* KPIs */
+.kpi-strip{grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.85rem;}
+.kpi{padding:.8rem .9rem;}
+.kpi-value{font-size:1.2rem;}
+.kpi-sub{font-size:.62rem;}
+
+/* Grids all stack */
+.grid-2,.grid-3,.grid-12{grid-template-columns:1fr;}
+
+/* Charts shorter */
+.chart-wrap{height:170px;}
+
+/* Tables → hide on mobile, show card lists */
+.desk-only{display:none !important;}
+.mob-only{display:flex !important;}
+
+/* Controls */
+.controls{gap:.45rem;}
+.search-box{width:100%;}
+
+/* Cards */
+.card{padding:.9rem 1rem;border-radius:12px;}
+
+/* Monthly */
+.monthly-summary .monthly-summary-item:nth-child(n+3){display:none;}
+.monthly-header{padding:.8rem 1rem;}
+.monthly-body .inner-grid{grid-template-columns:1fr !important;}
+
+/* Ratio table mobile — hide monthly columns */
+.ratio-mo-col{display:none;}
+}
+@media(max-width:380px){
+.kpi-value{font-size:1.05rem;}
+.bot-btn{font-size:.52rem;}
+}
+</style>
+
+</head>
+<body>
+
+<!-- TOP HEADER -->
+
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-mark">K</div>
+    <div style="display:flex;flex-direction:column;margin-left:2px">
+      <div class="logo-name">Karus</div>
+      <div class="logo-year">2026 PLATFORM</div>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button class="tab-btn" onclick="showPage('sales',this)">Sales Sheet</button>
+    <button class="tab-btn" onclick="showPage('meetings',this)">Meetings</button>
+    <button class="tab-btn" onclick="showPage('targets',this)">Targets</button>
+    <button class="tab-btn" onclick="showPage('monthly',this)">Monthly</button>
+  </nav>
+</header>
+
+<!-- DASHBOARD -->
+
+<div id="page-dashboard" class="page active">
+  <div class="kpi-strip" id="kpi-strip"></div>
+  <div class="grid-12 mb-1">
+    <div class="card"><div class="card-header"><div class="card-title">Commission Earned by Month</div></div><div class="chart-wrap"><canvas id="chart-commission"></canvas></div></div>
+    <div class="card"><div class="card-header"><div class="card-title">Meetings by Status</div></div><div class="chart-wrap"><canvas id="chart-status-donut"></canvas></div></div>
+  </div>
+  <div class="grid-3 mb-1">
+    <div class="card"><div class="card-header"><div class="card-title">Close Ratio / Month</div></div><div class="chart-wrap"><canvas id="chart-ratio-close"></canvas></div></div>
+    <div class="card"><div class="card-header"><div class="card-title">No Show Ratio / Month</div></div><div class="chart-wrap"><canvas id="chart-ratio-noshow"></canvas></div></div>
+    <div class="card"><div class="card-header"><div class="card-title">Cancel Ratio / Month</div></div><div class="chart-wrap"><canvas id="chart-ratio-cancel"></canvas></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-header"><div class="card-title">Reschedule Ratio / Month</div></div><div class="chart-wrap"><canvas id="chart-ratio-reschedule"></canvas></div></div>
+    <div class="card"><div class="card-header"><div class="card-title">Target vs Actual — 2026</div></div><div class="chart-wrap"><canvas id="chart-target"></canvas></div></div>
+  </div>
+</div>
+
+<!-- SALES -->
+
+<div id="page-sales" class="page">
+  <div class="kpi-strip" id="sales-kpi"></div>
+  <div class="card">
+    <div class="controls">
+      <input class="search-box" type="text" id="sales-search" placeholder="Search name, product…" oninput="renderSales()">
+      <select class="filter-sel" id="sales-product-filter" onchange="renderSales()">
+        <option value="">All Products</option><option>PPPWP</option><option>PPPUL</option><option>ULSP</option><option>FP</option>
+      </select>
+      <select class="filter-sel" id="sales-month-filter" onchange="renderSales()">
+        <option value="">All Months</option>
+        <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option><option value="4">Apr</option>
+        <option value="5">May</option><option value="6">Jun</option><option value="7">Jul</option><option value="8">Aug</option>
+        <option value="9">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+      </select>
+      <button class="btn-primary" onclick="openSaleModal()">+ Add Sale</button>
+      <span class="count-label" id="sales-count"></span>
+    </div>
+    <div class="desk-only tbl-wrap">
+      <table><thead><tr>
+        <th style="text-align:center;width:34px">Paid</th><th>Date</th><th>Name</th><th>ID</th><th>Product</th>
+        <th>Freq</th><th>Term</th><th>Source</th><th>Shared</th><th>Total API</th><th>My API</th>
+        <th>Fee</th><th>Tii 1</th><th>Tii 2</th><th>Comm%</th><th>Tii%</th><th>CCG</th><th>Commission</th><th>Pay Mo.</th><th></th>
+      </tr></thead><tbody id="sales-tbody"></tbody></table>
+    </div>
+    <div class="mob-only mob-list" id="sales-mob-list"></div>
+  </div>
+</div>
+
+<!-- MEETINGS -->
+
+<div id="page-meetings" class="page">
+  <div class="kpi-strip" id="meetings-kpi"></div>
+  <div class="card mb-1 desk-only">
+    <div class="card-header"><div class="card-title">Monthly Conversion Ratios</div></div>
+    <div class="tbl-wrap">
+      <table><thead><tr id="ratio-header"></tr></thead><tbody id="ratio-tbody"></tbody></table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="controls">
+      <input class="search-box" type="text" id="meet-search" placeholder="Search name, phone…" oninput="renderMeetings()">
+      <select class="filter-sel" id="meet-status-filter" onchange="renderMeetings()">
+        <option value="">All Statuses</option>
+        <option>Meeting Close</option><option>Meeting No Sale</option><option>Meeting Reschedule</option>
+        <option>Client No Show</option><option>Client Cancel</option><option>Follow Up</option><option>Second Meeting</option>
+      </select>
+      <select class="filter-sel" id="meet-month-filter" onchange="renderMeetings()">
+        <option value="">All Months</option>
+        <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Apr</option>
+        <option value="05">May</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Aug</option>
+        <option value="09">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+      </select>
+      <button class="btn-primary" onclick="openMeetModal()">+ Add</button>
+      <span class="count-label" id="meet-count"></span>
+    </div>
+    <div class="desk-only tbl-wrap">
+      <table><thead><tr>
+        <th style="text-align:center;width:34px">Seen</th><th>Date</th><th>Name</th><th>Phone</th>
+        <th>Product</th><th>Source</th><th>Other PPP</th><th>Status</th><th>Notes</th><th></th>
+      </tr></thead><tbody id="meetings-tbody"></tbody></table>
+    </div>
+    <div class="mob-only mob-list" id="meetings-mob-list"></div>
+  </div>
+</div>
+
+<!-- TARGETS -->
+
+<div id="page-targets" class="page">
+  <div class="kpi-strip" id="target-kpi"></div>
+  <div class="grid-2">
+    <div class="card"><div class="card-header"><div class="card-title">Monthly Progress</div></div><div id="target-bars"></div></div>
+    <div class="card"><div class="card-header"><div class="card-title">Edit Actuals</div></div><div id="target-editor"></div></div>
+  </div>
+</div>
+
+<!-- MONTHLY -->
+
+<div id="page-monthly" class="page">
+  <div class="kpi-strip" id="monthly-kpi"></div>
+  <div id="monthly-report-cards"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+
+<nav class="bot-nav">
+  <button class="bot-btn active" onclick="showPage('dashboard',this)" data-page="dashboard">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dash
+  </button>
+  <button class="bot-btn" onclick="showPage('sales',this)" data-page="sales">
+    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    Sales
+  </button>
+  <button class="bot-btn" onclick="showPage('meetings',this)" data-page="meetings">
+    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Meetings
+  </button>
+  <button class="bot-btn" onclick="showPage('targets',this)" data-page="targets">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+    Targets
+  </button>
+  <button class="bot-btn" onclick="showPage('monthly',this)" data-page="monthly">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Report
+  </button>
+</nav>
+
+<!-- MEETING MODAL -->
+
+<div class="modal-overlay" id="meet-modal-overlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeMeetModal()">✕</button>
+    <div class="modal-title" id="meet-modal-title">Add Meeting</div>
+    <div class="field-grid">
+      <div class="field"><label>Date</label><input type="date" id="m-date"></div>
+      <div class="field"><label>Full Name</label><input type="text" id="m-name" placeholder="Name"></div>
+      <div class="field"><label>Phone</label><input type="tel" id="m-phone"></div>
+      <div class="field"><label>Source</label><input type="text" id="m-source" placeholder="CC / Family…"></div>
+      <div class="field"><label>Product 1</label><select id="m-product1"><option value="">—</option><option>PPPWP</option><option>PPPUL</option><option>ULSP</option><option>FP</option></select></div>
+      <div class="field"><label>Product 2</label><select id="m-product2"><option value="">—</option><option>PPPWP</option><option>PPPUL</option><option>ULSP</option><option>FP</option></select></div>
+      <div class="field"><label>Other PPP</label><select id="m-otherppp"><option value="">—</option><option>IVALIFE</option><option>LIFESTAR</option><option>HSBC</option><option>APS</option><option>No</option></select></div>
+      <div class="field"><label>Status</label><select id="m-status"><option value="">—</option><option>Meeting Close</option><option>Meeting No Sale</option><option>Meeting Reschedule</option><option>Client No Show</option><option>Client Cancel</option><option>Follow Up</option><option>Second Meeting</option></select></div>
+      <div class="field field-full"><label>Notes</label><textarea id="m-notes" placeholder="Notes…"></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger btn-sm" id="meet-delete-btn" onclick="deleteMeeting()" style="display:none">Delete</button>
+      <button class="btn-ghost" onclick="closeMeetModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveMeeting()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- SALE MODAL -->
+
+<div class="modal-overlay" id="sale-modal-overlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeSaleModal()">✕</button>
+    <div class="modal-title" id="sale-modal-title">Add Sale</div>
+    <div class="field-grid">
+      <div class="field"><label>Date</label><input type="date" id="s-date"></div>
+      <div class="field"><label>Full Name</label><input type="text" id="s-name"></div>
+      <div class="field"><label>ID Card</label><input type="text" id="s-idcard"></div>
+      <div class="field"><label>Phone</label><input type="tel" id="s-phone"></div>
+      <div class="field"><label>Product</label><select id="s-product"><option value="">—</option><option>PPPWP</option><option>PPPUL</option><option>ULSP</option><option>FP</option></select></div>
+      <div class="field"><label>Frequency</label><select id="s-freq"><option>Monthly</option><option>Quarterly</option><option>Annual</option></select></div>
+      <div class="field"><label>Term (yrs)</label><input type="number" id="s-term" min="1" max="40" oninput="calcCommission()"></div>
+      <div class="field"><label>Source</label><input type="text" id="s-source"></div>
+      <div class="field"><label>Shared?</label><select id="s-shared"><option>Yes</option><option>No</option></select></div>
+      <div class="field"><label>Total API (€)</label><input type="number" id="s-totalapi" oninput="calcCommission()"></div>
+      <div class="field"><label>My API (€)</label><input type="number" id="s-myapi" oninput="calcCommission()"></div>
+      <div class="field"><label>Policy Fee (€)</label><input type="number" id="s-policyfee"></div>
+      <div class="field"><label>Tii 1</label><input type="text" id="s-tii1"></div>
+      <div class="field"><label>Tii 2</label><input type="text" id="s-tii2"></div>
+      <div class="field"><label>Lead Agent</label><input type="text" id="s-lead"></div>
+      <div class="field"><label>Comm Rate</label><input type="text" id="s-commrate" readonly></div>
+      <div class="field"><label>Tii Rate</label><input type="number" step="0.01" id="s-tiirate" value="0.35" oninput="calcCommission()"></div>
+      <div class="field"><label>CCG (€)</label><input type="number" id="s-ccg" readonly></div>
+      <div class="field"><label>Commission (€)</label><input type="number" id="s-commission" readonly></div>
+      <div class="field"><label>Paid Month</label><select id="s-paidmonth"><option value="">—</option><option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option><option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option><option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option></select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger btn-sm" id="sale-delete-btn" onclick="deleteSale()" style="display:none">Delete</button>
+      <button class="btn-ghost" onclick="closeSaleModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveSale()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTES MODAL -->
+
+<div class="modal-overlay" id="notes-modal-overlay">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="document.getElementById('notes-modal-overlay').classList.remove('open')">✕</button>
+    <div class="modal-title" id="notes-modal-name"></div>
+    <p style="color:var(--text);font-size:.85rem;line-height:1.7;white-space:pre-wrap" id="notes-modal-body"></p>
+  </div>
+</div>
+
+<script>
+const SEED={"meetings":[{"date":"2026-01-15","name":"Pauline Gatt","phone":"79045852","product1":"PPPWP","product2":"","source":"CC","notes":"51yo. With IvaLife. Was in talks with Jake to switch to Karus but he left. Unhappy with capital not guaranteed.","otherPPP":"IVALIFE","status":"Closed"},{"date":"2026-01-15","name":"Thomas A Msucat","phone":"7943052","product1":".","product2":"","source":"CC","notes":"Re MAPFRE Savings plan.","otherPPP":"No","status":"No Show"},{"date":"2026-01-17","name":"Diane Consiglio","phone":"79055840","product1":".","product2":"","source":"CC","notes":"58yo. Tried pension 2yrs ago. Cannot afford €100/month.","otherPPP":"No","status":"Nothing"},{"date":"2026-01-20","name":"Redeemer Grima","phone":"79594119","product1":".","product2":"","source":"CC","notes":"Age 40. Never heard of tax rebate.","otherPPP":"No","status":"No Show"},{"date":"2026-01-20","name":"Jan Caruana","phone":"79856988","product1":".","product2":"","source":"CC","notes":"35yo. Has Pension with HSBC.","otherPPP":"HSBC","status":"No Show"},{"date":"2026-01-21","name":"James","phone":"79369176","product1":".","product2":"","source":"CC","notes":"Has PPP with HSBC and doesn't want to change.","otherPPP":"HSBC","status":"Nothing"},{"date":"2026-01-20","name":"Jeysson Ramirez","phone":"99728158","product1":"PPPWP","product2":"","source":"CC","notes":"Foreigner, didn't have anything.","otherPPP":"No","status":"Closed"},{"date":"2026-01-21","name":"Mohammed & Hamida","phone":"99843078","product1":".","product2":"","source":"CC","notes":"Foreigners.","otherPPP":"No","status":"No Show"},{"date":"2026-01-21","name":"Nathan Ellul","phone":"79421411","product1":".","product2":"","source":"CC","notes":"22yo interested to learn more.","otherPPP":"No","status":"No Show"},{"date":"2026-01-22","name":"Simone","phone":"77049427","product1":".","product2":"","source":"CC","notes":"53yo. On benefits. Interested in savings plan.","otherPPP":"No","status":"Nothing"},{"date":"2026-01-26","name":"Manuel Borg","phone":"","product1":".","product2":"","source":"CC","notes":"Heard of incentive but isn't in it. 33yo.","otherPPP":"No","status":"No Show"},{"date":"2026-01-27","name":"Damien","phone":"","product1":".","product2":"","source":"CC","notes":"Heard of PPP but didn't like double taxation.","otherPPP":"No","status":"Nothing"},{"date":"2026-01-27","name":"Luke Cilia","phone":"99907332","product1":".","product2":"","source":"CC","notes":"Had issues, couldn't attend. 25yo.","otherPPP":"No","status":"No Show"},{"date":"2026-01-28","name":"Shirley Vella","phone":"99866990","product1":".","product2":"","source":"CC","notes":"60yo. Had MAPFRE pension 3 years. To review.","otherPPP":"No","status":"Nothing"},{"date":"2026-01-29","name":"Nadia","phone":"99464697","product1":"PPPWP","product2":"","source":"CC","notes":"Had plan with MAPFRE. Husband has Lifestar.","otherPPP":"LIFESTAR","status":"Closed"},{"date":"2026-01-29","name":"Jonathan Micallef","phone":"79204902","product1":".","product2":"","source":"CC","notes":"Has PPP with LIFESTAR.","otherPPP":"LIFESTAR","status":"Follow Up"},{"date":"2026-01-29","name":"Matthias Bellizzi","phone":"79437415","product1":".","product2":"","source":"CC","notes":"25yo.","otherPPP":"No","status":"Nothing"},{"date":"2026-02-02","name":"Rafael","phone":"99962275","product1":".","product2":"","source":"CC","notes":"","otherPPP":"No","status":"Nothing"},{"date":"2026-02-03","name":"Dorianne Caruana","phone":"7772773","product1":".","product2":"","source":"CC","notes":"Has Lifestar 2yrs. Was with ROCS first. Never received tax rebate.","otherPPP":"LIFESTAR","status":"No Show"},{"date":"2026-02-04","name":"Roberta Di Paolo Zammit","phone":"79234304","product1":".","product2":"","source":"CC","notes":"Never heard of pension.","otherPPP":"No","status":"Follow Up"},{"date":"2026-02-05","name":"Josette Pace","phone":"79400366","product1":".","product2":"","source":"CC","notes":"35yo.","otherPPP":"No","status":"Nothing"},{"date":"2026-02-06","name":"Caitlin Sultana","phone":"79352835","product1":".","product2":"","source":"CC","notes":"18yo student, works part time.","otherPPP":"No","status":"No Show"},{"date":"2026-02-09","name":"Mabhun Mohann","phone":"99676567","product1":".","product2":"","source":"CC","notes":"","otherPPP":"No","status":"Nothing"},{"date":"2026-02-09","name":"Andre Galianze","phone":"79313478","product1":".","product2":"","source":"CC","notes":"Uncertainties re unit linked fees. Well educated on MAPFRE plans.","otherPPP":"No","status":"Nothing"},{"date":"2026-02-11","name":"Alessia Vella","phone":"79443134","product1":".","product2":"","source":"CC","notes":"26yo. Called 3 times no answer.","otherPPP":"No","status":"No Show"},{"date":"2026-02-11","name":"Pierre Montebello","phone":"79429823","product1":".","product2":"","source":"CC","notes":"MAPFRE pension 4 years. Never had a review.","otherPPP":"No","status":"Nothing"},{"date":"2026-02-11","name":"Christina Cassar","phone":"79971297","product1":".","product2":"","source":"CC","notes":"29yo. Called 3 times no answer.","otherPPP":"No","status":"No Show"},{"date":"2026-02-11","name":"Darko Donkovski","phone":"77073123","product1":".","product2":"","source":"CC","notes":"Has IVALife plan, interested in Capital Guarantee.","otherPPP":"No","status":"Nothing"},{"date":"2026-02-12","name":"Christina Gauci","phone":"","product1":".","product2":"","source":"CC","notes":"40yo self-employed speech therapist. Never heard of incentive.","otherPPP":"No","status":"Nothing"},{"date":"2026-02-12","name":"Ryan Bellotti","phone":"","product1":".","product2":"","source":"CC","notes":"Security, 35yo, from Gozo.","otherPPP":"No","status":"No Show"},{"date":"2026-02-12","name":"Lilibeth Montes Cruz","phone":"79408367","product1":".","product2":"","source":"CC","notes":"30yo. Works in Marketing.","otherPPP":"No","status":"Nothing"},{"date":"2026-02-13","name":"Loraine Agius","phone":"99857239","product1":".","product2":"","source":"CC","notes":"Clerk at MaltaPost, never heard of incentive.","otherPPP":"No","status":"No Show"},{"date":"2026-02-16","name":"Robert Buhagiar","phone":"77424672","product1":"PPPWP","product2":"","source":"CC","notes":"53yo. Works Gozo Channel. Interested in pension & tax rebate.","otherPPP":"No","status":"Closed"},{"date":"2026-02-17","name":"Shana Lynelle Sammut","phone":"99226217","product1":".","product2":"","source":"CC","notes":"31yo. Doesn't have anything.","otherPPP":"No","status":"Cancelled"},{"date":"2026-02-17","name":"Christopher Aquilina","phone":"79476922","product1":".","product2":"","source":"CC","notes":"Has pension with Lifestar and another provider.","otherPPP":"No","status":"No Show"},{"date":"2026-02-17","name":"Timmothy Portelli","phone":"79702338","product1":"PPPWP","product2":"","source":"CC","notes":"43yo. Graphic Designer. MAPFRE pension (Zenit). Him and wife.","otherPPP":"No","status":"Closed"},{"date":"2026-02-18","name":"Benedick","phone":"79498758","product1":".","product2":"","source":"CC","notes":"36yo. Sales in supermarket.","otherPPP":"No","status":"Cancelled"},{"date":"2026-02-18","name":"Joseph Catania","phone":"99859419","product1":".","product2":"","source":"CC","notes":"58yo. HSBC plan - losing money.","otherPPP":"HSBC","status":"Cancelled"},{"date":"2026-02-19","name":"Stephanie","phone":"79204587","product1":".","product2":"","source":"CC","notes":"37yo. Pension with another provider 4yrs. Not happy.","otherPPP":"No","status":"No Show"},{"date":"2026-02-19","name":"Spiridione Bugeja","phone":"99295023","product1":".","product2":"","source":"CC","notes":"53yo. Doesn't have anything.","otherPPP":"No","status":"Cancelled"},{"date":"2026-02-20","name":"Noel Bellizzi","phone":"","product1":".","product2":"","source":"CC","notes":"29yo. Lifestar pension. Compare with MAPFRE.","otherPPP":"No","status":"No Show"},{"date":"2026-02-20","name":"Justien Lia","phone":"79223223","product1":".","product2":"","source":"CC","notes":"37yo. Not in incentive. Number eventually blocked.","otherPPP":"No","status":"Cancelled"},{"date":"2026-02-21","name":"Shawn Agius","phone":"99783889","product1":".","product2":"","source":"CC","notes":"Never heard of incentive or pension.","otherPPP":"No","status":"Cancelled"},{"date":"2026-02-24","name":"Christine Francalanza","phone":"","product1":".","product2":"","source":"CC","notes":"MAPFRE PPP since 2016. Not interested in adding.","otherPPP":"No","status":"Nothing"},{"date":"2026-02-24","name":"Andrew Portelli","phone":"79932803","product1":".","product2":"","source":"CC","notes":"Lifestar PP. Compare with MAPFRE. From Gozo.","otherPPP":"No","status":"No Show"},{"date":"2026-02-24","name":"Jason Busuttil","phone":"99469133","product1":".","product2":"","source":"CC","notes":"51yo. Come with partner. Nothing yet.","otherPPP":"No","status":"Closed"},{"date":"2026-02-26","name":"Justin Zammit","phone":"99860667","product1":".","product2":"","source":"CC","notes":"44yo. Chef. Talking to wife.","otherPPP":"No","status":"Cancelled"},{"date":"2026-02-26","name":"Owen Galea","phone":"77808003","product1":".","product2":"","source":"CC","notes":"22yo. Driver changing jobs. Never heard of incentive.","otherPPP":"No","status":"Cancelled"},{"date":"2026-02-26","name":"Vivienne Bajada","phone":"79812988","product1":".","product2":"","source":"CC","notes":"MAPFRE PP for review.","otherPPP":"No","status":"Cancelled"},{"date":"2026-02-26","name":"Christine Dimech","phone":"79468881","product1":".","product2":"","source":"CC","notes":"Previous meeting cancelled due to illness.","otherPPP":"No","status":"No Show"},{"date":"2026-02-27","name":"James","phone":"79487455","product1":"FP","product2":"","source":"CC","notes":"From Gozo. In Malta for review meeting.","otherPPP":"MAPFRE","status":"Closed"},{"date":"2026-02-27","name":"Reno Montebello","phone":"99867142","product1":".","product2":"","source":"CC","notes":"48yo.","otherPPP":"No","status":"Cancelled"},{"date":"2026-02-27","name":"Michael Giordmina","phone":"99463409","product1":".","product2":"","source":"CC","notes":"42yo. No pension. Old workbook.","otherPPP":"No","status":"Cancelled"}],"sales":[{"date":"2026-01-15","name":"Pauline Gatt","idCard":"0340174M","phone":"","product":"PPPUL","freq":"Monthly","term":"18","source":"CC","shared":"Yes","totalAPI":1800,"myAPI":900,"policyFee":0,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.46,"tiiRate":0.35,"ccg":0,"commission":0,"paidMonth":1},{"date":"2026-01-23","name":"Jeyssno Stevens Ramirez","idCard":"0274277A","phone":"","product":"PPPWP","freq":"Monthly","term":"30","source":"CC","shared":"Yes","totalAPI":3000,"myAPI":1485,"policyFee":15,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":742.5,"commission":259.88,"paidMonth":1},{"date":"2026-01-29","name":"Nadia Farrugia","idCard":"0470877M","phone":"","product":"PPPUL","freq":"Monthly","term":"20","source":"CC","shared":"Yes","totalAPI":600,"myAPI":300,"policyFee":0,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":150,"commission":52.5,"paidMonth":2},{"date":"2026-02-16","name":"Robert Buhagiar","idCard":"0424672M","phone":"","product":"PPPWP","freq":"Monthly","term":"16","source":"CC","shared":"Yes","totalAPI":1170,"myAPI":600,"policyFee":15,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.42,"tiiRate":0.35,"ccg":252,"commission":88.2,"paidMonth":4},{"date":"2026-02-17","name":"Karen Micallef","idCard":"0439283M","phone":"","product":"PPPUL","freq":"Monthly","term":"23","source":"CC","shared":"Yes","totalAPI":2400,"myAPI":1200,"policyFee":0,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":600,"commission":210,"paidMonth":3},{"date":"2026-02-24","name":"Claudia Fenech","idCard":"0379280M","phone":"","product":"PPPWP","freq":"Monthly","term":"19","source":"CC","shared":"Yes","totalAPI":630,"myAPI":300,"policyFee":15,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.48,"tiiRate":0.35,"ccg":144,"commission":50.4,"paidMonth":2},{"date":"2026-02-27","name":"Caroline & James Muscat","idCard":"0160097M & 0026779G","phone":"","product":"FP","freq":"Monthly","term":"20","source":"CC","shared":"Yes","totalAPI":2400,"myAPI":1200,"policyFee":0,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":600,"commission":210,"paidMonth":2},{"date":"2026-03-16","name":"Rinty Pynadath Johnson","idCard":"0204151A","phone":"","product":"PPPWP","freq":"Monthly","term":"26","source":"CC","shared":"Yes","totalAPI":930,"myAPI":450,"policyFee":15,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":225,"commission":78.75,"paidMonth":3},{"date":"2026-03-26","name":"Marcon Grech","idCard":"0388888M","phone":"","product":"PPPUL","freq":"Monthly","term":"27","source":"CC","shared":"Yes","totalAPI":600,"myAPI":300,"policyFee":0,"tii1":"AF","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":150,"commission":52.5,"paidMonth":3},{"date":"2026-03-20","name":"Christopher Borg","idCard":"","phone":"","product":"PPPUL","freq":"Monthly","term":"23","source":"CC","shared":"Yes","totalAPI":720,"myAPI":360,"policyFee":0,"tii1":"DK","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":180,"commission":63,"paidMonth":3},{"date":"2026-03-20","name":"Claire Borg","idCard":"0066087M","phone":"","product":"PPPUL","freq":"Monthly","term":"20","source":"CC","shared":"Yes","totalAPI":720,"myAPI":360,"policyFee":0,"tii1":"DK","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":180,"commission":63,"paidMonth":3},{"date":"2026-03-30","name":"Noel Zahra","idCard":"0460491M","phone":"","product":"PPPWP","freq":"Monthly","term":"30","source":"CC","shared":"Yes","totalAPI":3000,"myAPI":1485,"policyFee":15,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":742.5,"commission":259.88,"paidMonth":4},{"date":"2026-04-01","name":"Sharon Xerri","idCard":"0136076M","phone":"","product":"PPPUL","freq":"Monthly","term":"19","source":"CC","shared":"Yes","totalAPI":3000,"myAPI":1500,"policyFee":0,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.48,"tiiRate":0.35,"ccg":720,"commission":252,"paidMonth":4},{"date":"2026-04-06","name":"Stephania Dimech Sant","idCard":"0513974M","phone":"99872441","product":"PPPUL","freq":"Monthly","term":"19","source":"Family/Friend","shared":"No","totalAPI":2040,"myAPI":2040,"policyFee":0,"tii1":"MD","tii2":".","leadAgent":".","commRate":0.48,"tiiRate":0.35,"ccg":979.2,"commission":342.72,"paidMonth":4},{"date":"2026-04-15","name":"Mikhail Abdilla","idCard":"0408982M","phone":"","product":"PPPUL","freq":"Monthly","term":"21","source":"CC","shared":"Yes","totalAPI":840,"myAPI":420,"policyFee":0,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":210,"commission":73.5,"paidMonth":4},{"date":"2026-04-16","name":"Dorianne Micallef","idCard":"0031076M","phone":"","product":"PPPUL","freq":"Monthly","term":"19","source":"CC","shared":"Yes","totalAPI":2520,"myAPI":1260,"policyFee":0,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.48,"tiiRate":0.35,"ccg":604.8,"commission":211.68,"paidMonth":4},{"date":"2026-04-16","name":"Kenneth Mifsud","idCard":"0053183M","phone":"","product":"PPPWP","freq":"Monthly","term":"22","source":"CC","shared":"Yes","totalAPI":2400,"myAPI":1185,"policyFee":15,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":592.5,"commission":207.38,"paidMonth":4},{"date":"2026-04-16","name":"Nadine Mifsud","idCard":"0355485M","phone":"","product":"PPPWP","freq":"Monthly","term":"24","source":"CC","shared":"Yes","totalAPI":1800,"myAPI":885,"policyFee":15,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":442.5,"commission":154.88,"paidMonth":4},{"date":"2026-04-17","name":"Martin Farrugia","idCard":"","phone":"","product":"PPPWP","freq":"Monthly","term":"11","source":"CC","shared":"Yes","totalAPI":600,"myAPI":285,"policyFee":15,"tii1":"KB","tii2":"MD","leadAgent":".","commRate":0.32,"tiiRate":0.35,"ccg":91.2,"commission":31.92,"paidMonth":4},{"date":"2026-04-20","name":"Charmaine Cutajar","idCard":"0205577M","phone":"","product":"PPPWP","freq":"Monthly","term":"17","source":"CC","shared":"Yes","totalAPI":1230,"myAPI":600,"policyFee":15,"tii1":"AB","tii2":"MD","leadAgent":".","commRate":0.44,"tiiRate":0.35,"ccg":264,"commission":92.4,"paidMonth":4},{"date":"2026-04-20","name":"Luke Matthew Duncan","idCard":"0402886M","phone":"","product":"PPPUL","freq":"Monthly","term":"25","source":"CC","shared":"Yes","totalAPI":1440,"myAPI":720,"policyFee":0,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":360,"commission":126,"paidMonth":4},{"date":"2026-04-20","name":"Johnson Sujith Eswaredath Sabu","idCard":"MT8342960","phone":"","product":"PPPWP","freq":"Monthly","term":"25","source":"CC","shared":"Yes","totalAPI":2430,"myAPI":1200,"policyFee":15,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":600,"commission":210,"paidMonth":4},{"date":"2026-04-20","name":"Eva Merlin Odothakal Joseph","idCard":"MT7911106","phone":"","product":"PPPWP","freq":"Monthly","term":"27","source":"CC","shared":"Yes","totalAPI":2430,"myAPI":1200,"policyFee":15,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":600,"commission":210,"paidMonth":4},{"date":"2026-04-21","name":"Daniel Gatt","idCard":"0551389M","phone":"","product":"PPPUL","freq":"Monthly","term":"27","source":"Family/Friend","shared":"No","totalAPI":3000,"myAPI":3000,"policyFee":0,"tii1":"MD","tii2":".","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":1500,"commission":525,"paidMonth":4},{"date":"2026-04-22","name":"Carmel Camilleri","idCard":"0410366M","phone":"","product":"FP","freq":"Monthly","term":"6","source":"CC","shared":"Yes","totalAPI":1800,"myAPI":885,"policyFee":15,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.22,"tiiRate":0.35,"ccg":159.3,"commission":55.75,"paidMonth":4},{"date":"2026-04-22","name":"Dolores Camilleri","idCard":"0445167M","phone":"","product":"FP","freq":"Monthly","term":"7","source":"CC","shared":"Yes","totalAPI":1800,"myAPI":885,"policyFee":15,"tii1":"MPA","tii2":"MD","leadAgent":".","commRate":0.24,"tiiRate":0.35,"ccg":185.85,"commission":65.05,"paidMonth":4},{"date":"2026-04-24","name":"Charelle Micallef","idCard":"0574092M","phone":"","product":"PPPUL","freq":"Monthly","term":"31","source":"CC","shared":"Yes","totalAPI":1800,"myAPI":900,"policyFee":0,"tii1":"KB","tii2":"MD","leadAgent":".","commRate":0.5,"tiiRate":0.35,"ccg":450,"commission":157.5,"paidMonth":4}],"targets":{"Jan":{"target":10000,"actual":2700},"Feb":{"target":10000,"actual":3315},"Mar":{"target":10000,"actual":1500},"Apr":{"target":10000,"actual":12885},"May":{"target":10000,"actual":0},"Jun":{"target":10000,"actual":0},"Jul":{"target":10000,"actual":0},"Aug":{"target":10000,"actual":0},"Sep":{"target":10000,"actual":0},"Oct":{"target":10000,"actual":0},"Nov":{"target":10000,"actual":0},"Dec":{"target":10000,"actual":0}},"annualTarget":120000};
+
+let meetings=JSON.parse(JSON.stringify(SEED.meetings));
+let sales=JSON.parse(JSON.stringify(SEED.sales));
+let targets=JSON.parse(JSON.stringify(SEED.targets));
+const ANNUAL_TARGET=SEED.annualTarget;
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const PROD_COLORS={PPPWP:'#60a5fa',PPPUL:'#a78bfa',ULSP:'#14b8a6',FP:'#f59e0b'};
+const STATUS_COLORS={'Closed':'#22c55e','Meeting Close':'#22c55e','Meeting No Sale':'#ef4444','Meeting Reschedule':'#a78bfa','Client No Show':'#ef4444','Client Cancel':'#94a3b8','Follow Up':'#f59e0b','Second Meeting':'#14b8a6','No Show':'#ef4444','Nothing':'#64748b','Cancelled':'#475569'};
+let editMeetIdx=-1,editSaleIdx=-1;
+const charts={};
+Chart.defaults.color='#6b7fa0';
+Chart.defaults.font.family="'DM Sans',sans-serif";
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn,.bot-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  // Also sync the other nav
+  document.querySelectorAll(`[data-page="${id}"]`).forEach(b=>b.classList.add('active'));
+  if(id==='dashboard')renderDashboard();
+  if(id==='sales')renderSales();
+  if(id==='meetings')renderMeetings();
+  if(id==='targets')renderTargets();
+  if(id==='monthly')renderMonthly();
+}
+
+const fmt=(n,d=2)=>'€'+(parseFloat(n)||0).toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const pct=n=>((parseFloat(n)||0)*100).toFixed(1)+'%';
+const monthStr=m=>m?MONTHS[parseInt(m)-1]||'':'';
+function getMeetMonth(m){const d=m.date||'';if(/^\d{4}-\d{2}-\d{2}$/.test(d))return parseInt(d.slice(5,7));const p=d.split('/');return p.length===3?parseInt(p[1]):null;}
+function getSaleDateMonth(s){const d=s.date||'';if(/^\d{4}-\d{2}-\d{2}$/.test(d))return parseInt(d.slice(5,7));const p=d.split('/');return p.length===3?parseInt(p[1]):null;}
+function commForSaleMonth(mo){return sales.filter(s=>getSaleDateMonth(s)===mo).reduce((a,s)=>a+(parseFloat(s.commission)||0),0);}
+function meetingsByStatus(){const c={};meetings.forEach(m=>{c[m.status]=(c[m.status]||0)+1;});return c;}
+function computeCommRate(t){const n=parseFloat(t)||0;return n>=20?.5:Math.max(0,.5-(20-n)*.02);}
+function calcCommission(){
+  const term=document.getElementById('s-term').value,myAPI=document.getElementById('s-myapi').value,tr=document.getElementById('s-tiirate').value;
+  const cr=computeCommRate(term),ccg=(parseFloat(myAPI)||0)*cr,comm=ccg*(parseFloat(tr)||.35);
+  document.getElementById('s-commrate').value=(cr*100).toFixed(0)+'%';
+  document.getElementById('s-ccg').value=ccg.toFixed(2);
+  document.getElementById('s-commission').value=comm.toFixed(2);
+}
+function statusBadge(s){
+  const m={'Closed':'closed','Meeting Close':'meetclose','Meeting No Sale':'meetnosale','Meeting Reschedule':'meetreschedule','Client No Show':'clientnoshow','Client Cancel':'clientcancel','Follow Up':'followup','Second Meeting':'second','No Show':'noshow','Nothing':'nothing','Cancelled':'cancelled'};
+  return`<span class="badge badge-${m[s]||'nothing'}">${s||'—'}</span>`;
+}
+function kpi(cls,label,value,sub=''){return`<div class="kpi ${cls}"><div class="kpi-accent"></div><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div>${sub?`<div class="kpi-sub">${sub}</div>`:''}</div>`;}
+function makeChart(id,cfg){if(charts[id])charts[id].destroy();const el=document.getElementById(id);if(!el)return;charts[id]=new Chart(el.getContext('2d'),cfg);}
+const rOpts=()=>({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.y.toFixed(1)}%`},backgroundColor:'rgba(10,15,30,.9)',borderColor:'rgba(201,168,76,.2)',borderWidth:1,padding:8}},scales:{x:{ticks:{color:'#6b7fa0',font:{size:9}},grid:{display:false},border:{display:false}},y:{ticks:{color:'#6b7fa0',font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.04)'},border:{display:false},beginAtZero:true,max:100}}});
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const nowMo=new Date().getMonth()+1,prevMo=nowMo===1?12:nowMo-1;
+  const myTotal=sales.reduce((a,s)=>a+(parseFloat(s.myAPI)||0),0);
+  const totalCCG=sales.reduce((a,s)=>a+(parseFloat(s.ccg)||0),0);
+  const sc=meetingsByStatus(),tot=meetings.length;
+  const closed=(sc['Meeting Close']||0)+(sc['Closed']||0);
+  const annualActual=Object.values(targets).reduce((a,t)=>a+(t.actual||0),0);
+  const myThisMo=sales.filter(s=>getSaleDateMonth(s)===nowMo).reduce((a,s)=>a+(parseFloat(s.myAPI)||0),0);
+  const payout=commForSaleMonth(prevMo);
+  const rem=ANNUAL_TARGET-annualActual;
+  document.getElementById('kpi-strip').innerHTML=
+    kpi('gold','My API — YTD',fmt(myTotal,0),`${sales.length} policies`)+
+    kpi('purple',`My API — ${MONTHS[nowMo-1]}`,fmt(myThisMo,0),'this month')+
+    kpi('green','Total CCG',fmt(totalCCG,0),'gross commissionable')+
+    kpi('teal',`Payout — ${MONTHS[nowMo-1]}`,fmt(payout,0),`from ${MONTHS[prevMo-1]} sales`)+
+    kpi('amber','Meetings',tot,`${closed} closed · ${pct(closed/Math.max(1,tot))}`)+
+    kpi(rem<=0?'green':'red','To Target',fmt(Math.abs(rem),0),rem<=0?'🎯 Achieved!':'remaining');
+
+  const cbm=MONTHS.map((_,i)=>commForSaleMonth(i+1));
+  makeChart('chart-commission',{type:'bar',data:{labels:MONTHS,datasets:[{data:cbm,backgroundColor:cbm.map(v=>v>0?'rgba(201,168,76,.65)':'rgba(201,168,76,.1)'),borderColor:cbm.map(v=>v>0?'rgba(201,168,76,.9)':'rgba(201,168,76,.2)'),borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`€${c.parsed.y.toFixed(2)}`},backgroundColor:'rgba(10,15,30,.9)',borderColor:'rgba(201,168,76,.2)',borderWidth:1,padding:8}},scales:{x:{ticks:{color:'#6b7fa0',font:{size:9}},grid:{display:false},border:{display:false}},y:{ticks:{color:'#6b7fa0',font:{size:9},callback:v=>'€'+v},grid:{color:'rgba(255,255,255,.04)'},border:{display:false},beginAtZero:true}}}});
+
+  const ds=['Meeting Close','Meeting No Sale','Meeting Reschedule','Client No Show','Client Cancel','Follow Up','Second Meeting'];
+  const dc=ds.map(s=>STATUS_COLORS[s]||'#6b7fa0');
+  makeChart('chart-status-donut',{type:'doughnut',data:{labels:ds,datasets:[{data:ds.map(s=>sc[s]||0),backgroundColor:dc.map(c=>c+'bb'),borderColor:dc,borderWidth:1,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{color:'#8a9ab8',font:{size:9},padding:6,boxWidth:8,usePointStyle:true}},tooltip:{backgroundColor:'rgba(10,15,30,.9)',borderColor:'rgba(201,168,76,.2)',borderWidth:1,padding:8}}}});
+
+  function rpm(ss){return MONTHS.map((_,i)=>{const mo=i+1,t2=meetings.filter(m=>getMeetMonth(m)===mo).length,c=meetings.filter(m=>ss.includes(m.status)&&getMeetMonth(m)===mo).length;return t2>0?parseFloat(((c/t2)*100).toFixed(1)):0;});}
+  [['chart-ratio-close',rpm(['Meeting Close','Closed']),'#22c55e'],['chart-ratio-noshow',rpm(['Client No Show','No Show']),'#ef4444'],['chart-ratio-cancel',rpm(['Client Cancel','Cancelled']),'#94a3b8'],['chart-ratio-reschedule',rpm(['Meeting Reschedule']),'#a78bfa']].forEach(([id,data,color])=>{
+    makeChart(id,{type:'bar',data:{labels:MONTHS,datasets:[{data,backgroundColor:data.map(v=>v>0?color+'99':color+'18'),borderColor:data.map(v=>v>0?color:color+'44'),borderWidth:1,borderRadius:3}]},options:rOpts()});
+  });
+
+  const act=MONTHS.map(m=>targets[m]?.actual||0),gls=MONTHS.map(m=>targets[m]?.target||10000);
+  makeChart('chart-target',{type:'bar',data:{labels:MONTHS,datasets:[{label:'Actual',data:act,backgroundColor:act.map((a,i)=>a>=gls[i]?'rgba(34,197,94,.6)':'rgba(245,158,11,.6)'),borderColor:act.map((a,i)=>a>=gls[i]?'#22c55e':'#f59e0b'),borderWidth:1,borderRadius:4},{label:'Target',data:gls,type:'line',borderColor:'rgba(201,168,76,.7)',borderWidth:1.5,borderDash:[4,3],pointRadius:0,fill:false,tension:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8a9ab8',font:{size:9},padding:10,usePointStyle:true}},tooltip:{backgroundColor:'rgba(10,15,30,.9)',borderColor:'rgba(201,168,76,.2)',borderWidth:1,padding:8}},scales:{x:{ticks:{color:'#6b7fa0',font:{size:9}},grid:{display:false},border:{display:false}},y:{ticks:{color:'#6b7fa0',font:{size:9},callback:v=>'€'+v.toLocaleString()},grid:{color:'rgba(255,255,255,.04)'},border:{display:false},beginAtZero:true}}}});
+}
+
+// ── SALES ──
+function toggleSalePaid(idx){sales[idx].paid=!sales[idx].paid;renderSales();}
+function renderSales(){
+  const q=document.getElementById('sales-search').value.toLowerCase();
+  const prod=document.getElementById('sales-product-filter').value;
+  const month=document.getElementById('sales-month-filter').value;
+  const nowMo=new Date().getMonth()+1;
+  const filtered=sales.filter(s=>{
+    const mq=!q||[s.name,s.idCard,s.product,s.source].some(f=>(f||'').toLowerCase().includes(q));
+    return mq&&(!prod||s.product===prod)&&(!month||String(s.paidMonth)===month);
+  });
+  const tAPI=filtered.reduce((a,s)=>a+(parseFloat(s.totalAPI)||0),0);
+  const mAPI=filtered.reduce((a,s)=>a+(parseFloat(s.myAPI)||0),0);
+  const tCCG=filtered.reduce((a,s)=>a+(parseFloat(s.ccg)||0),0);
+  const mThisMo=sales.filter(s=>getSaleDateMonth(s)===nowMo).reduce((a,s)=>a+(parseFloat(s.myAPI)||0),0);
+  const unpaid=sales.filter(s=>!s.paid).reduce((a,s)=>a+(parseFloat(s.commission)||0),0);
+  document.getElementById('sales-kpi').innerHTML=kpi('gold','Total API',fmt(tAPI,0),`${filtered.length} records`)+kpi('purple','My API',fmt(mAPI,0),'personal')+kpi('amber',`My API — ${MONTHS[nowMo-1]}`,fmt(mThisMo,0),'this month')+kpi('teal','CCG',fmt(tCCG,0),'gross')+kpi('red','Unpaid Commission',fmt(unpaid,0),'pending');
+  document.getElementById('sales-count').textContent=`${filtered.length}/${sales.length}`;
+
+  document.getElementById('sales-tbody').innerHTML=filtered.map(s=>{
+    const ri=sales.indexOf(s);
+    return`<tr class="${s.paid?'row-paid':''}"><td style="text-align:center"><input type="checkbox" class="paid-chk" ${s.paid?'checked':''} onchange="toggleSalePaid(${ri})"></td><td>${s.date||'—'}</td><td style="font-family:'DM Sans';font-weight:500;color:var(--white)">${s.name}</td><td style="color:var(--slate)">${s.idCard||'—'}</td><td><span class="prod prod-${s.product}">${s.product||'—'}</span></td><td style="color:var(--slate)">${s.freq||'—'}</td><td>${s.term||'—'}</td><td style="color:var(--slate)">${s.source||'—'}</td><td style="color:var(--slate)">${s.shared||'—'}</td><td style="color:var(--gold)">${fmt(s.totalAPI,0)}</td><td>${fmt(s.myAPI,0)}</td><td style="color:var(--slate)">${s.policyFee||0}</td><td style="color:var(--slate)">${s.tii1||'—'}</td><td style="color:var(--slate)">${s.tii2||'—'}</td><td>${((s.commRate||0)*100).toFixed(0)}%</td><td style="color:var(--slate)">${((s.tiiRate||0)*100).toFixed(0)}%</td><td style="color:var(--slate)">${fmt(s.ccg)}</td><td style="color:${s.paid?'var(--slate)':'var(--gold2)'};font-weight:${s.paid?400:600}">${fmt(s.commission)}</td><td style="color:var(--slate)">${s.paidMonth?monthStr(s.paidMonth):'—'}</td><td><button class="btn-ghost btn-sm" onclick="openSaleModal(${ri})">Edit</button></td></tr>`;
+  }).join('');
+
+  const pc=PROD_COLORS;
+  document.getElementById('sales-mob-list').innerHTML=filtered.map(s=>{
+    const ri=sales.indexOf(s),c=pc[s.product]||'var(--slate)';
+    return`<div class="mob-card" style="opacity:${s.paid?.55:1}">
+      <div class="mob-card-row"><span class="mob-card-name">${s.name}</span><span class="mob-card-date">${s.date||'—'}</span></div>
+      <div class="mob-card-row">
+        <div class="mob-card-sub">
+          <span class="mob-pill" style="background:${c}22;color:${c};border:1px solid ${c}44">${s.product||'—'}</span>
+          <span class="mob-card-meta">${s.term}yr</span>
+          ${s.paid?`<span class="mob-pill" style="background:rgba(201,168,76,.1);color:var(--gold);border:1px solid rgba(201,168,76,.25)">Paid ✓</span>`:`<span class="mob-pill" style="background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.25)">Unpaid</span>`}
+        </div>
+        <button class="mob-edit-btn" onclick="openSaleModal(${ri})">Edit</button>
+      </div>
+      <div class="mob-card-row" style="gap:.75rem">
+        <span class="mob-card-meta">My API <span class="mob-card-val" style="color:var(--gold2)">${fmt(s.myAPI,0)}</span></span>
+        <span class="mob-card-meta">Comm <span class="mob-card-val" style="color:${s.paid?'var(--slate)':'var(--gold2)'}">${fmt(s.commission)}</span></span>
+        <span class="mob-card-meta" style="margin-left:auto">Pay: <b style="color:var(--white)">${s.paidMonth?monthStr(s.paidMonth):'—'}</b></span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── MEETINGS ──
+function toggleMeetSeen(idx){meetings[idx].seen=!meetings[idx].seen;renderMeetings();}
+function renderMeetings(){
+  const tot=meetings.length,sc=meetingsByStatus();
+  const closed=(sc['Meeting Close']||0)+(sc['Closed']||0);
+  const seen=meetings.filter(m=>m.seen).length;
+  const noShow=(sc['Client No Show']||0)+(sc['No Show']||0);
+  const cancel=(sc['Client Cancel']||0)+(sc['Cancelled']||0);
+  const reschedule=sc['Meeting Reschedule']||0;
+  document.getElementById('meetings-kpi').innerHTML=kpi('gold','Meetings Set',tot,'total')+kpi('blue','Seen',seen,pct(seen/Math.max(1,tot)))+kpi('green','Closed',closed,pct(closed/Math.max(1,tot)))+kpi('red','No Show',noShow,pct(noShow/Math.max(1,tot)))+kpi('grey','Cancelled',cancel,pct(cancel/Math.max(1,tot)))+kpi('purple','Reschedule',reschedule,pct(reschedule/Math.max(1,tot)));
+
+  renderRatioTable();
+
+  const q=document.getElementById('meet-search').value.toLowerCase();
+  const status=document.getElementById('meet-status-filter').value;
+  const month=document.getElementById('meet-month-filter').value;
+  const filtered=meetings.filter(m=>{
+    const mq=!q||[m.name,m.phone,m.notes,m.source].some(f=>(f||'').toLowerCase().includes(q));
+    return mq&&(!status||m.status===status)&&(!month||(m.date||'').slice(5,7)===month);
+  });
+  document.getElementById('meet-count').textContent=`${filtered.length}/${meetings.length}`;
+
+  document.getElementById('meetings-tbody').innerHTML=filtered.map(m=>{
+    const ri=meetings.indexOf(m);
+    const np=(m.notes||'').slice(0,50).replace(/\n/g,' ');
+    return`<tr><td style="text-align:center"><input type="checkbox" class="seen-chk" ${m.seen?'checked':''} onchange="toggleMeetSeen(${ri})"></td><td>${m.date||'—'}</td><td style="font-family:'DM Sans';font-weight:500;color:var(--white)">${m.name}</td><td>${m.phone||'—'}</td><td><span class="prod prod-${m.product1}">${m.product1||'—'}</span></td><td style="color:var(--slate)">${m.source||'—'}</td><td style="color:var(--slate)">${m.otherPPP||'—'}</td><td>${statusBadge(m.status)}</td><td><span class="notes-preview" onclick="showNotes(${ri})">${np||'—'}</span></td><td><button class="btn-ghost btn-sm" onclick="openMeetModal(${ri})">Edit</button></td></tr>`;
+  }).join('');
+
+  document.getElementById('meetings-mob-list').innerHTML=filtered.map(m=>{
+    const ri=meetings.indexOf(m);
+    const np=(m.notes||'').slice(0,80).replace(/\\n/g,' ').replace(/\n/g,' ');
+    const pc=PROD_COLORS[m.product1];
+    return`<div class="mob-card">
+      <div class="mob-card-row"><span class="mob-card-name">${m.name}</span><span class="mob-card-date">${m.date||'—'}</span></div>
+      <div class="mob-card-row">
+        <div class="mob-card-sub">
+          ${statusBadge(m.status)}
+          ${pc?`<span class="mob-pill" style="background:${pc}22;color:${pc};border:1px solid ${pc}44">${m.product1}</span>`:''}
+          ${m.phone?`<span class="mob-card-meta">${m.phone}</span>`:''}
+        </div>
+        <button class="mob-edit-btn" onclick="openMeetModal(${ri})">Edit</button>
+      </div>
+      ${np?`<div style="font-size:.72rem;color:var(--slate);line-height:1.45;cursor:pointer" onclick="showNotes(${ri})">${np}${(m.notes||'').length>80?'…':''}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderRatioTable(){
+  const tot=meetings.length;
+  if(!tot){document.getElementById('ratio-tbody').innerHTML='<tr><td colspan="14" style="text-align:center;color:var(--slate);padding:1.5rem">No meetings yet</td></tr>';return;}
+  const mT=new Array(12).fill(0);
+  meetings.forEach(m=>{const mo=getMeetMonth(m);if(mo>=1&&mo<=12)mT[mo-1]++;});
+  const statuses=['Meeting Close','Meeting No Sale','Meeting Reschedule','Client No Show','Client Cancel','Follow Up','Second Meeting'];
+  const cMap={'Meeting Close':'#22c55e','Meeting No Sale':'#ef4444','Meeting Reschedule':'#a78bfa','Client No Show':'#ef4444','Client Cancel':'#94a3b8','Follow Up':'#f59e0b','Second Meeting':'#14b8a6'};
+  document.getElementById('ratio-header').innerHTML=`<th>Status</th><th>Full Year</th>${MONTHS.map(m=>`<th class="ratio-mo-col">${m}</th>`).join('')}`;
+  document.getElementById('ratio-tbody').innerHTML=statuses.map(s=>{
+    const color=cMap[s]||'#6b7fa0',cnt=meetings.filter(m=>m.status===s).length,fy=tot>0?cnt/tot:0;
+    const mCells=MONTHS.map((_,i)=>{
+      const mc=meetings.filter(m=>m.status===s&&getMeetMonth(m)===i+1).length;
+      const r=mT[i]>0?mc/mT[i]:0;
+      const al=r>0?Math.round((.12+r*.55)*255).toString(16).padStart(2,'0'):'11';
+      return`<td class="ratio-cell ratio-mo-col"><span class="ratio-pill" style="background:${color}${al};color:${r>0?color:'rgba(255,255,255,.15)'}">${mc>0?(r*100).toFixed(0)+'%':'—'}</span></td>`;
+    }).join('');
+    const fa=fy>0?Math.round((.12+fy*.55)*255).toString(16).padStart(2,'0'):'11';
+    return`<tr><td style="background:${color}22;border-left:2px solid ${color};color:${color};font-weight:600;padding:.55rem .8rem;font-size:.75rem;font-family:'DM Sans';white-space:nowrap">${s}</td><td class="ratio-cell"><span class="ratio-pill" style="background:${color}${fa};color:${color};font-weight:700">${(fy*100).toFixed(0)}%</span></td>${mCells}</tr>`;
+  }).join('');
+}
+
+// ── TARGETS ──
+function renderTargets(){
+  const aa=Object.values(targets).reduce((a,t)=>a+(t.actual||0),0),ou=aa-ANNUAL_TARGET;
+  document.getElementById('target-kpi').innerHTML=kpi('gold','Annual Target',fmt(ANNUAL_TARGET,0))+kpi(aa>=ANNUAL_TARGET?'green':'amber','YTD Actual',fmt(aa,0),`${pct(aa/ANNUAL_TARGET)} achieved`)+kpi(ou>=0?'green':'red','Over / Under',(ou>=0?'+':'')+fmt(ou,0))+kpi('teal','Monthly Target','€10,000');
+  document.getElementById('target-bars').innerHTML=MONTHS.map(m=>{
+    const t=targets[m]?.target||10000,a=targets[m]?.actual||0;
+    const pw=Math.min(100,(a/t)*100),ov=a>=t,diff=a-t;
+    const bc=a===0?'empty':ov?'over':'under';
+    const dl=a>0?(ov?`<span class="target-diff over-val">+${fmt(diff,0)}</span>`:`<span class="target-diff under-val">${fmt(diff,0)}</span>`):'';
+    return`<div class="target-row"><div class="target-row-top"><span class="target-month">${m}</span><span class="target-amount">${a>0?fmt(a,0):'—'}</span>${dl}</div><div class="bar-track"><div class="bar-fill ${bc}" style="width:${Math.max(a>0?2:0,pw)}%"></div></div><div class="target-goal-label">Target: ${fmt(t,0)}</div></div>`;
+  }).join('');
+  document.getElementById('target-editor').innerHTML=
+    `<div style="display:grid;grid-template-columns:56px 1fr 1fr;gap:.45rem;align-items:center;margin-bottom:.5rem"><span style="font-size:.6rem;color:var(--slate);text-transform:uppercase;letter-spacing:.1em">Mo.</span><span style="font-size:.6rem;color:var(--slate);text-transform:uppercase;letter-spacing:.1em">Target</span><span style="font-size:.6rem;color:var(--slate);text-transform:uppercase;letter-spacing:.1em">Actual</span></div>`+
+    MONTHS.map(m=>`<div style="display:grid;grid-template-columns:56px 1fr 1fr;gap:.45rem;align-items:center;margin-bottom:.4rem"><span style="font-size:.75rem;color:var(--gold);font-weight:700">${m}</span><input class="search-box" style="width:100%;padding:.4rem .55rem;font-size:.75rem" type="number" value="${targets[m]?.target||10000}" onchange="updateTarget('${m}','target',this.value)"><input class="search-box" style="width:100%;padding:.4rem .55rem;font-size:.75rem" type="number" value="${targets[m]?.actual||''}" onchange="updateTarget('${m}','actual',this.value)" placeholder="Actual"></div>`).join('')+
+    `<button class="btn-primary" style="margin-top:.75rem;width:100%" onclick="renderTargets()">Update</button>`;
+}
+function updateTarget(m,f,v){if(!targets[m])targets[m]={target:10000,actual:0};targets[m][f]=parseFloat(v)||0;}
+
+// ── MONTHLY ──
+function renderMonthly(){
+  const nowMo=new Date().getMonth()+1;
+  const ytdS=sales.filter(s=>getSaleDateMonth(s)<=nowMo);
+  const ytdAPI=ytdS.reduce((a,s)=>a+(parseFloat(s.myAPI)||0),0);
+  const ytdComm=ytdS.reduce((a,s)=>a+(parseFloat(s.commission)||0),0);
+  const ytdClose=meetings.filter(m=>['Meeting Close','Closed'].includes(m.status)&&getMeetMonth(m)<=nowMo).length;
+  const ytdMeet=meetings.filter(m=>{const mo=getMeetMonth(m);return mo&&mo<=nowMo;}).length;
+  document.getElementById('monthly-kpi').innerHTML=kpi('gold','YTD My API',fmt(ytdAPI,0),`Jan–${MONTHS[nowMo-1]}`)+kpi('green','YTD Commission',fmt(ytdComm,0),'earned')+kpi('amber','YTD Meetings',ytdMeet,`${ytdClose} closed`)+kpi('teal','YTD Close Rate',pct(ytdClose/Math.max(1,ytdMeet)),'meetings → close');
+  const container=document.getElementById('monthly-report-cards');
+  container.innerHTML='';
+  const active=MONTHS.filter((_,i)=>{const mo=i+1;return sales.some(s=>getSaleDateMonth(s)===mo)||meetings.some(m=>getMeetMonth(m)===mo);}).reverse();
+  active.forEach(m=>{
+    const mo=MONTHS.indexOf(m)+1;
+    const ms=sales.filter(s=>getSaleDateMonth(s)===mo);
+    const mm=meetings.filter(x=>getMeetMonth(x)===mo);
+    const myAPI=ms.reduce((a,s)=>a+(parseFloat(s.myAPI)||0),0);
+    const tAPI=ms.reduce((a,s)=>a+(parseFloat(s.totalAPI)||0),0);
+    const ccg=ms.reduce((a,s)=>a+(parseFloat(s.ccg)||0),0);
+    const comm=ms.reduce((a,s)=>a+(parseFloat(s.commission)||0),0);
+    const mTot=mm.length,mClose=mm.filter(x=>['Meeting Close','Closed'].includes(x.status)).length;
+    const mNoSale=mm.filter(x=>x.status==='Meeting No Sale').length;
+    const mNoShow=mm.filter(x=>['Client No Show','No Show'].includes(x.status)).length;
+    const mCancel=mm.filter(x=>['Client Cancel','Cancelled'].includes(x.status)).length;
+    const mRes=mm.filter(x=>x.status==='Meeting Reschedule').length;
+    const mFU=mm.filter(x=>x.status==='Follow Up').length;
+    const cr=mTot>0?mClose/mTot:0,nsr=mTot>0?mNoShow/mTot:0,caR=mTot>0?mCancel/mTot:0;
+    const nxt=mo===12?MONTHS[0]:MONTHS[mo];
+    const crc=cr>=.25?'var(--green)':cr>0?'var(--amber)':'var(--slate)';
+    const card=document.createElement('div');
+    card.className='monthly-card';
+    card.innerHTML=`<div class="monthly-header" onclick="toggleMonthly(this)">
+        <div class="monthly-month-label">${m} 2026</div>
+        <div class="monthly-summary">
+          <div class="monthly-summary-item"><div class="val">${fmt(myAPI,0)}</div><div class="lbl">My API</div></div>
+          <div class="monthly-summary-item"><div class="val">${fmt(comm,0)}</div><div class="lbl">Commission</div></div>
+          <div class="monthly-summary-item"><div class="val">${mClose}/${mTot}</div><div class="lbl">Closed</div></div>
+          <div class="monthly-summary-item"><div class="val" style="color:${crc}">${pct(cr)}</div><div class="lbl">Close Rate</div></div>
+        </div>
+        <div class="monthly-toggle">▾</div>
+      </div>
+      <div class="monthly-body">
+        <div class="inner-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+          <div>
+            <div class="section-heading">Sales</div>
+            <div class="monthly-grid">
+              <div class="mini-kpi"><div class="lbl">Policies</div><div class="val">${ms.length}</div></div>
+              <div class="mini-kpi"><div class="lbl">Total API</div><div class="val" style="color:var(--gold)">${fmt(tAPI,0)}</div></div>
+              <div class="mini-kpi"><div class="lbl">My API</div><div class="val">${fmt(myAPI,0)}</div></div>
+              <div class="mini-kpi"><div class="lbl">CCG</div><div class="val">${fmt(ccg,0)}</div></div>
+              <div class="mini-kpi"><div class="lbl">Commission</div><div class="val" style="color:var(--gold2)">${fmt(comm)}</div><div class="sub">Paid in ${nxt}</div></div>
+            </div>
+            ${ms.length?`<div class="tbl-wrap" style="margin-top:.65rem"><table><thead><tr><th>Name</th><th>Product</th><th>My API</th><th>Comm</th></tr></thead><tbody>${ms.map(s=>`<tr><td style="font-family:'DM Sans';font-size:.75rem">${s.name}</td><td><span class="prod prod-${s.product}">${s.product||'—'}</span></td><td>${fmt(s.myAPI,0)}</td><td style="color:var(--gold2)">${fmt(s.commission)}</td></tr>`).join('')}</tbody></table></div>`:''}
+          </div>
+          <div>
+            <div class="section-heading">Meetings</div>
+            <div class="monthly-grid">
+              <div class="mini-kpi"><div class="lbl">Set</div><div class="val">${mTot}</div></div>
+              <div class="mini-kpi"><div class="lbl">Closed</div><div class="val" style="color:var(--green)">${mClose}</div><div class="sub">${pct(cr)}</div></div>
+              <div class="mini-kpi"><div class="lbl">No Show</div><div class="val" style="color:var(--red)">${mNoShow}</div><div class="sub">${pct(nsr)}</div></div>
+              <div class="mini-kpi"><div class="lbl">Cancelled</div><div class="val" style="color:#94a3b8">${mCancel}</div><div class="sub">${pct(caR)}</div></div>
+              <div class="mini-kpi"><div class="lbl">No Sale</div><div class="val" style="color:var(--red)">${mNoSale}</div></div>
+              <div class="mini-kpi"><div class="lbl">Reschedule</div><div class="val" style="color:var(--purple)">${mRes}</div></div>
+              <div class="mini-kpi"><div class="lbl">Follow Up</div><div class="val" style="color:var(--amber)">${mFU}</div></div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+function toggleMonthly(h){const b=h.nextElementSibling,t=h.querySelector('.monthly-toggle');b.classList.toggle('open');t.classList.toggle('open');}
+
+// ── MODALS ──
+function openMeetModal(idx=-1){
+  editMeetIdx=idx;const m=idx>=0?meetings[idx]:{};
+  document.getElementById('meet-modal-title').textContent=idx>=0?'Edit Meeting':'Add Meeting';
+  ['date','name','phone','source'].forEach(f=>document.getElementById('m-'+f).value=m[f]||'');
+  document.getElementById('m-product1').value=m.product1||'';
+  document.getElementById('m-product2').value=m.product2||'';
+  document.getElementById('m-otherppp').value=m.otherPPP||'';
+  document.getElementById('m-status').value=m.status||'';
+  document.getElementById('m-notes').value=(m.notes||'').replace(/\\n/g,'\n');
+  document.getElementById('meet-delete-btn').style.display=idx>=0?'flex':'none';
+  document.getElementById('meet-modal-overlay').classList.add('open');
+}
+function closeMeetModal(){document.getElementById('meet-modal-overlay').classList.remove('open');}
+function saveMeeting(){
+  const g=id=>document.getElementById(id).value;
+  const m={date:g('m-date'),name:g('m-name'),phone:g('m-phone'),source:g('m-source'),product1:g('m-product1'),product2:g('m-product2'),otherPPP:g('m-otherppp'),status:g('m-status'),notes:g('m-notes').replace(/\n/g,'\\n')};
+  if(!m.name)return alert('Name is required');
+  if(editMeetIdx>=0)meetings[editMeetIdx]=m;else meetings.push(m);
+  closeMeetModal();renderMeetings();
+}
+function deleteMeeting(){if(editMeetIdx<0)return;if(!confirm('Delete this meeting?'))return;meetings.splice(editMeetIdx,1);closeMeetModal();renderMeetings();}
+function showNotes(idx){const m=meetings[idx];document.getElementById('notes-modal-name').textContent=m.name;document.getElementById('notes-modal-body').textContent=(m.notes||'—').replace(/\\n/g,'\n');document.getElementById('notes-modal-overlay').classList.add('open');}
+
+function openSaleModal(idx=-1){
+  editSaleIdx=idx;const s=idx>=0?sales[idx]:{};
+  document.getElementById('sale-modal-title').textContent=idx>=0?'Edit Sale':'Add Sale';
+  const set=(id,v)=>document.getElementById(id).value=v;
+  set('s-date',s.date||'');set('s-name',s.name||'');set('s-idcard',s.idCard||'');set('s-phone',s.phone||'');
+  set('s-product',s.product||'');set('s-freq',s.freq||'Monthly');set('s-term',s.term||'');
+  set('s-source',s.source||'');set('s-shared',s.shared||'Yes');set('s-totalapi',s.totalAPI||'');
+  set('s-myapi',s.myAPI||'');set('s-policyfee',s.policyFee||'');set('s-tii1',s.tii1||'');
+  set('s-tii2',s.tii2||'');set('s-lead',s.leadAgent||'');set('s-tiirate',s.tiiRate||.35);
+  set('s-paidmonth',s.paidMonth||'');
+  calcCommission();
+  if(idx>=0){set('s-commrate',((s.commRate||0)*100).toFixed(0)+'%');set('s-ccg',(s.ccg||0).toFixed(2));set('s-commission',(s.commission||0).toFixed(2));}
+  document.getElementById('sale-delete-btn').style.display=idx>=0?'flex':'none';
+  document.getElementById('sale-modal-overlay').classList.add('open');
+}
+function closeSaleModal(){document.getElementById('sale-modal-overlay').classList.remove('open');}
+function saveSale(){
+  const g=id=>document.getElementById(id).value;
+  const term=g('s-term'),myAPI=parseFloat(g('s-myapi'))||0,tiiRate=parseFloat(g('s-tiirate'))||.35;
+  const cr=computeCommRate(term),ccg=myAPI*cr,comm=ccg*tiiRate;
+  const s={date:g('s-date'),name:g('s-name'),idCard:g('s-idcard'),phone:g('s-phone'),product:g('s-product'),freq:g('s-freq'),term,source:g('s-source'),shared:g('s-shared'),totalAPI:parseFloat(g('s-totalapi'))||0,myAPI,policyFee:parseFloat(g('s-policyfee'))||0,tii1:g('s-tii1'),tii2:g('s-tii2'),leadAgent:g('s-lead'),commRate:cr,tiiRate,ccg,commission:Math.round(comm*100)/100,paidMonth:parseInt(g('s-paidmonth'))||null};
+  if(!s.name)return alert('Name is required');
+  if(editSaleIdx>=0)sales[editSaleIdx]=s;else sales.push(s);
+  closeSaleModal();renderSales();
+}
+function deleteSale(){if(editSaleIdx<0)return;if(!confirm('Delete this sale?'))return;sales.splice(editSaleIdx,1);closeSaleModal();renderSales();}
+
+window.addEventListener('DOMContentLoaded',()=>renderDashboard());
+</script>
+
+</body>
+</html>
